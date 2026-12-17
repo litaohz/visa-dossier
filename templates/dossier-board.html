@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>签证申请材料工程工作台 · Visa Dossier Workbench</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      const theme =
+        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--cp-bg);
+      color: var(--cp-text);
+      font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .title-group h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--cp-text-muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 0.625rem;
+      font-size: 0.82rem;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      color: var(--cp-text-muted);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cp-warning);
+    }
+
+    .sync-pill[data-live="true"] .sync-dot {
+      background: var(--cp-success);
+    }
+
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 0.625rem;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--cp-surface-soft);
+      border-color: var(--cp-border-strong);
+    }
+
+    button.primary {
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      border-color: var(--cp-accent);
+    }
+
+    button.primary:hover {
+      background: var(--cp-accent-hover);
+      border-color: var(--cp-accent-hover);
+    }
+
+    .highlight-banner {
+      background: var(--cp-accent-soft);
+      border: 1px solid var(--cp-accent);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .highlight-banner strong {
+      color: var(--cp-accent);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .metric-card {
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+
+    .metric-label {
+      font-size: 0.82rem;
+      color: var(--cp-text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      font-family: Consolas, "Courier New", Courier, monospace;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--cp-accent);
+      transition: width 0.25s ease;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--cp-border);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      border-color: var(--cp-accent);
+    }
+
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    select, input[type="text"], textarea {
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 7px 10px;
+      border-radius: 0.625rem;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-bg-elevated);
+      color: var(--cp-text);
+    }
+
+    select:focus, input[type="text"]:focus, textarea:focus {
+      outline: 2px solid var(--cp-accent);
+      outline-offset: 1px;
+    }
+
+    .category-section {
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .category-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--cp-border);
+    }
+
+    .category-header h2 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 76px 1fr auto;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 0.625rem;
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      margin-bottom: 10px;
+      align-items: start;
+    }
+
+    .item-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .code-badge {
+      font-family: Consolas, "Courier New", Courier, monospace;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 0.625rem;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      text-align: center;
+    }
+
+    .item-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 0.625rem;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-surface);
+      color: var(--cp-text-muted);
+    }
+
+    .tag.no-wm {
+      border-color: var(--cp-danger);
+      color: var(--cp-danger);
+    }
+
+    .tag.single-wm {
+      border-color: var(--cp-accent);
+      color: var(--cp-accent);
+      background: var(--cp-accent-soft);
+    }
+
+    .item-file {
+      font-family: Consolas, "Courier New", Courier, monospace;
+      font-size: 0.8rem;
+      color: var(--cp-text-soft);
+      margin-bottom: 6px;
+      word-break: break-all;
+    }
+
+    .item-note-input {
+      width: 100%;
+      font-size: 0.82rem;
+      padding: 6px 8px;
+    }
+
+    .status-select[data-status="ready"] {
+      border-color: var(--cp-success);
+      color: var(--cp-success);
+      font-weight: 700;
+    }
+
+    .status-select[data-status="rework"] {
+      border-color: var(--cp-danger);
+      color: var(--cp-danger);
+      font-weight: 700;
+    }
+
+    .status-select[data-status="reviewing"] {
+      border-color: var(--cp-warning);
+      color: var(--cp-warning);
+      font-weight: 700;
+    }
+
+    .letter-layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .letter-layout {
+        grid-template-columns: 1fr;
+      }
+      .item-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-card, .preview-card {
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .field-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .field-grid label {
+      display: grid;
+      gap: 4px;
+      font-size: 0.82rem;
+      color: var(--cp-text-muted);
+    }
+
+    .letter-sheet {
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      padding: 28px 32px;
+      margin-top: 12px;
+      line-height: 1.75;
+      font-size: 0.94rem;
+    }
+
+    .letter-sheet h3 {
+      text-align: center;
+      margin: 0 0 18px;
+      font-size: 1.2rem;
+      letter-spacing: 0.04em;
+    }
+
+    .letter-signoff {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media print {
+      body {
+        background: var(--cp-surface);
+        color: var(--cp-text);
+      }
+      .no-print {
+        display: none !important;
+      }
+      .container {
+        padding: 0;
+        max-width: none;
+      }
+      .preview-card, .letter-sheet {
+        border: none;
+        padding: 0;
+        background: var(--cp-surface);
+      }
+    }
+  </style>
+</head>
+<body>
+  <script id="embedded-state" type="application/json">
+{
+  "projectTitle": "加拿大访客签证（TRV）夫妻同行申请材料工作台",
+  "channelHighlight": "CAN+ 简化审理通道已命中：主申请人与配偶均持有在期美国十年 B1/B2 签证及良好出入境记录，已置于 01b 首部重点展示。",
+  "watermarkText": "仅供办理签证申请使用  他用无效",
+  "updatedAt": "2026-06-01T10:00:00.000Z",
+  "items": [
+    {
+      "id": "01a-main",
+      "code": "01a",
+      "applicant": "张明",
+      "category": "身份户籍",
+      "title": "护照个人资料页（新旧护照）",
+      "fileName": "01a_张明_护照首页.pdf",
+      "watermarkPolicy": "none",
+      "status": "ready",
+      "notes": "高清正立彩色原扫件，四角完整无反光，MRZ 机读码清晰，严禁叠加任何水印。"
+    },
+    {
+      "id": "01b-main",
+      "code": "01b",
+      "applicant": "张明",
+      "category": "过往出境记录",
+      "title": "美国十年有效签证及历次发达国家出入境章页",
+      "fileName": "01b_张明_美国十年有效签证及历次出入境章页.pdf",
+      "watermarkPolicy": "none",
+      "status": "ready",
+      "notes": "第 1 页置顶在期美国 B1/B2 签证（触发 CAN+），页边打孔护照号逐页核对一致，横扫跨页已全部扶正。"
+    },
+    {
+      "id": "02-main",
+      "code": "02",
+      "applicant": "张明",
+      "category": "身份户籍",
+      "title": "第二代居民身份证正反面（A4 物理尺寸补框版）",
+      "fileName": "02_张明_身份证正反面_含签证专用水印.pdf",
+      "watermarkPolicy": "single",
+      "status": "ready",
+      "notes": "已按 242.65×153.07pt 居中排版并补绘 0.6pt #C8C8C8 连续细框闭合四角；单条暗红水印避开头像与 18 位证号。"
+    },
+    {
+      "id": "03-family",
+      "code": "03",
+      "applicant": "共用",
+      "category": "身份户籍",
+      "title": "全家居民户口簿整本彩色扫描件",
+      "fileName": "03_张明家庭_户口簿整本_含签证专用水印.pdf",
+      "watermarkPolicy": "single",
+      "status": "ready",
+      "notes": "已测算派出所户口专用章与登记章坐标，每页空白走廊仅置 1 条 32° 暗红水印，与红章 0 像素重叠。"
+    },
+    {
+      "id": "04-marriage",
+      "code": "04",
+      "applicant": "共用",
+      "category": "婚姻家庭",
+      "title": "结婚证整本彩色扫描件",
+      "fileName": "04_张明与林悦_结婚证_含签证专用水印.pdf",
+      "watermarkPolicy": "single",
+      "status": "ready",
+      "notes": "持证人页与婚姻登记钢印/红章页齐全，单水印位于内页中左非盖章走廊。"
+    },
+    {
+      "id": "05a-emp-main",
+      "code": "05a",
+      "applicant": "张明",
+      "category": "在职准假",
+      "title": "英文在职准假证明原件扫描件（加盖鲜章+领导手签）",
+      "fileName": "05a_张明_英文在职准假证明.pdf",
+      "watermarkPolicy": "none",
+      "status": "reviewing",
+      "notes": "单位全称 Example Tech Co., Ltd. 与营业执照及申请表完全一致；正式专函原件严禁叠加电子水印。"
+    },
+    {
+      "id": "05b-lic-main",
+      "code": "05b",
+      "applicant": "张明",
+      "category": "在职准假",
+      "title": "所在单位营业执照副本复印件（加盖公章鲜章）",
+      "fileName": "05b_张明_单位营业执照副本_含签证专用水印.pdf",
+      "watermarkPolicy": "single",
+      "status": "reviewing",
+      "notes": "扫描后运行红章像素测距，确保单条签证水印与右下公司鲜章保持 >25pt 净距。"
+    },
+    {
+      "id": "06-bank-main",
+      "code": "06",
+      "applicant": "张明",
+      "category": "资产流水",
+      "title": "近 6 个月工资卡银行交易流水单",
+      "fileName": "06_张明_近六个月工资银行流水.pdf",
+      "watermarkPolicy": "none",
+      "status": "ready",
+      "notes": "每月固定工资入账与在职证明月薪吻合，电子验真章清晰，不叠加任何二次水印。"
+    },
+    {
+      "id": "07-prop-shared",
+      "code": "07",
+      "applicant": "共用",
+      "category": "资产流水",
+      "title": "不动产权证书彩色扫描件",
+      "fileName": "07_张明与林悦_不动产权证_含签证专用水印.pdf",
+      "watermarkPolicy": "single",
+      "status": "ready",
+      "notes": "房屋坐落门牌号与两份申请表“现居住详细地址”逐字对齐，单水印置于附记空白区。"
+    },
+    {
+      "id": "08-form-main",
+      "code": "08",
+      "applicant": "张明",
+      "category": "申请表格",
+      "title": "签证信息采集表电子版与本人亲笔中文签字扫描件",
+      "fileName": "08_张明_签证申请信息表_已签字.pdf",
+      "watermarkPolicy": "none",
+      "status": "rework",
+      "notes": "交叉排雷提示：检查无曾用名/无兄弟姐妹栏显式填写“无”，核实尾页背景问卷未漏扫且左侧列线未切边。"
+    },
+    {
+      "id": "09-spouse-pack",
+      "code": "09",
+      "applicant": "林悦",
+      "category": "申请表格",
+      "title": "配偶全套个人证件、在职流水与亲笔签字申请表",
+      "fileName": "09_林悦_签证申请信息表_已签字.pdf",
+      "watermarkPolicy": "none",
+      "status": "ready",
+      "notes": "配偶单位全称“远景设计咨询有限公司 / 高级室内设计师”已与主申请人表格双向核对一致。"
+    }
+  ],
+  "letters": {
+    "principal": {
+      "label": "主申请人（张明）",
+      "nameCn": "张明",
+      "nameEn": "ZHANG MING",
+      "genderCn": "男",
+      "genderEn": "Male",
+      "pronounEn": "he",
+      "possessiveEn": "his",
+      "objectEn": "him",
+      "birthDate": "1990-05-16",
+      "passportNo": "E00000000",
+      "joinDate": "2019-03",
+      "positionCn": "资深系统架构师",
+      "positionEn": "Staff Systems Architect",
+      "monthlyIncome": "RMB 28,000",
+      "destinationCn": "加拿大",
+      "destinationEn": "Canada",
+      "tripStart": "2026-09-26",
+      "tripEnd": "2026-10-08",
+      "companyCn": "示例科技有限公司",
+      "companyEn": "Example Tech Co., Ltd.",
+      "companyAddrCn": "示例省示例市高新区创新大道 88 号科技园 A 座 15 层",
+      "companyAddrEn": "15/F, Tower A, Sci-Tech Park, 88 Innovation Ave, Hi-Tech District, Sample City, China",
+      "hrNameCn": "陈静（人力资源部总监）",
+      "hrNameEn": "CHEN JING, Director of Human Resources",
+      "hrPhone": "+86-10-8000-0100",
+      "issueDate": "2026-06-01"
+    },
+    "spouse": {
+      "label": "同行配偶（林悦）",
+      "nameCn": "林悦",
+      "nameEn": "LIN YUE",
+      "genderCn": "女",
+      "genderEn": "Female",
+      "pronounEn": "she",
+      "possessiveEn": "her",
+      "objectEn": "her",
+      "birthDate": "1991-08-22",
+      "passportNo": "E00000001",
+      "joinDate": "2020-07",
+      "positionCn": "高级室内设计师",
+      "positionEn": "Senior Interior Designer",
+      "monthlyIncome": "RMB 24,000",
+      "destinationCn": "加拿大",
+      "destinationEn": "Canada",
+      "tripStart": "2026-09-26",
+      "tripEnd": "2026-10-08",
+      "companyCn": "远景设计咨询有限公司",
+      "companyEn": "Horizon Design Consulting Co., Ltd.",
+      "companyAddrCn": "示例省示例市中心区文创路 66 号设计大厦 9 层",
+      "companyAddrEn": "9/F, Design Plaza, 66 Creative Road, Central District, Sample City, China",
+      "hrNameCn": "周航（人事行政经理）",
+      "hrNameEn": "ZHOU HANG, HR & Administration Manager",
+      "hrPhone": "+86-10-8000-0200",
+      "issueDate": "2026-06-01"
+    }
+  }
+}
+  </script>
+
+  <div class="container">
+    <header class="topbar no-print">
+      <div class="title-group">
+        <h1 id="project-title">签证申请材料工程工作台</h1>
+        <p class="subtitle">双模进度追踪 · 红章避让水印核验 · 中英文在职准假证明生成（纯虚构占位示例）</p>
+      </div>
+      <div class="toolbar">
+        <div class="sync-pill" id="sync-indicator" data-live="false">
+          <span class="sync-dot"></span>
+          <span id="sync-text">检测连接模式…</span>
+        </div>
+        <button type="button" id="btn-theme">切换深浅主题</button>
+        <button type="button" id="btn-export-json">导出 JSON</button>
+        <button type="button" id="btn-export-html">导出独立 HTML</button>
+      </div>
+    </header>
+
+    <section class="highlight-banner no-print">
+      <div>
+        <strong>核心通道与防退件提示：</strong>
+        <span id="channel-highlight"></span>
+      </div>
+      <div>
+        <span class="tag single-wm" id="wm-spec-badge"></span>
+      </div>
+    </section>
+
+    <section class="metrics-grid no-print">
+      <div class="metric-card">
+        <div class="metric-label">材料总进度（已就绪 / 总项数）</div>
+        <div class="metric-value" id="metric-progress-text">0 / 0</div>
+        <div class="progress-track"><div class="progress-fill" id="metric-progress-bar" style="width: 0%"></div></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">严禁加水印原件项</div>
+        <div class="metric-value" id="metric-nowm">0</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">定制避章单水印项</div>
+        <div class="metric-value" id="metric-singlewm">0</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">待核验 / 需返工项</div>
+        <div class="metric-value" id="metric-attention">0</div>
+      </div>
+    </section>
+
+    <nav class="tabs no-print" role="tablist">
+      <button type="button" class="tab-btn" role="tab" data-tab="board" aria-selected="true">1. 材料清单与交叉核验看板</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="letter" aria-selected="false">2. 中英文在职准假证明在线生成</button>
+    </nav>
+
+    <main id="panel-board">
+      <div class="filters-bar no-print">
+        <label>申请人：
+          <select id="filter-applicant">
+            <option value="ALL">全部申请人</option>
+          </select>
+        </label>
+        <label>分类维度：
+          <select id="filter-category">
+            <option value="ALL">全部六大类</option>
+            <option value="身份户籍">身份户籍</option>
+            <option value="婚姻家庭">婚姻家庭</option>
+            <option value="资产流水">资产流水</option>
+            <option value="在职准假">在职准假</option>
+            <option value="过往出境记录">过往出境记录</option>
+            <option value="申请表格">申请表格</option>
+          </select>
+        </label>
+        <label>核验状态：
+          <select id="filter-status">
+            <option value="ALL">全部状态</option>
+            <option value="ready">已就绪</option>
+            <option value="reviewing">核验中</option>
+            <option value="rework">需返工</option>
+            <option value="pending">待准备</option>
+          </select>
+        </label>
+        <button type="button" class="primary" id="btn-add-item">+ 新增材料项</button>
+      </div>
+
+      <div id="categories-container"></div>
+    </main>
+
+    <section id="panel-letter" class="hidden">
+      <div class="letter-layout">
+        <div class="form-card no-print">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <strong>申请人与单位要素</strong>
+            <select id="letter-role">
+              <option value="principal">主申请人</option>
+              <option value="spouse">同行配偶</option>
+            </select>
+          </div>
+          <div class="field-grid" id="letter-fields"></div>
+        </div>
+
+        <div class="preview-card">
+          <div class="no-print" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+            <div>
+              <button type="button" class="tab-btn" id="btn-lang-en" aria-selected="true">英文证明（送签主力原件）</button>
+              <button type="button" class="tab-btn" id="btn-lang-cn" aria-selected="false">中文证明对照</button>
+            </div>
+            <button type="button" class="primary" id="btn-print-letter">打印 / 导出 PDF</button>
+          </div>
+          <div class="no-print" style="font-size:0.82rem; color:var(--cp-danger); margin-bottom:8px;">
+            合规提醒：请使用公司正式抬头纸打印，由人力资源或部门负责人亲笔签名并加盖公司公章（或人事章）鲜章；扫描件严禁添加电子水印。
+          </div>
+          <div id="letter-render" class="letter-sheet"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const CATEGORIES = ["身份户籍", "婚姻家庭", "资产流水", "在职准假", "过往出境记录", "申请表格"];
+      const STATUS_LABELS = {
+        pending: "待准备",
+        reviewing: "核验中",
+        rework: "需返工",
+        ready: "已就绪"
+      };
+
+      const LETTER_SCHEMA = [
+        ["nameCn", "中文姓名"],
+        ["nameEn", "英文姓名 / 护照拼音"],
+        ["passportNo", "护照号码"],
+        ["birthDate", "出生日期 (YYYY-MM-DD)"],
+        ["joinDate", "入职年月 (YYYY-MM)"],
+        ["positionCn", "中文职务"],
+        ["positionEn", "英文职务 (Position)"],
+        ["monthlyIncome", "税前月薪"],
+        ["destinationCn", "前往国家/地区（中）"],
+        ["destinationEn", "前往国家/地区（英）"],
+        ["tripStart", "准假起始日"],
+        ["tripEnd", "准假结束日"],
+        ["companyCn", "单位营业执照法定全称（中）"],
+        ["companyEn", "单位英文全称"],
+        ["companyAddrCn", "单位办公地址（中）"],
+        ["companyAddrEn", "单位办公地址（英）"],
+        ["hrNameCn", "签字负责人姓名与职务（中）"],
+        ["hrNameEn", "签字负责人姓名与职务（英）"],
+        ["hrPhone", "单位核实固定电话"],
+        ["issueDate", "开具日期"]
+      ];
+
+      let state = JSON.parse(document.getElementById("embedded-state").textContent);
+      let isLiveServer = false;
+      let currentTab = "board";
+      let currentLetterRole = "principal";
+      let currentLetterLang = "en";
+      let saveTimer = null;
+
+      const syncIndicator = document.getElementById("sync-indicator");
+      const syncText = document.getElementById("sync-text");
+
+      function setSyncStatus(live, label) {
+        isLiveServer = live;
+        syncIndicator.setAttribute("data-live", live ? "true" : "false");
+        syncText.textContent = label;
+      }
+
+      async function probeLiveServer() {
+        if (window.location.protocol === "file:") {
+          setSyncStatus(false, "离线直开模式（内嵌状态可用）");
+          renderAll();
+          return;
+        }
+        try {
+          const res = await fetch("/api/state", { cache: "no-store" });
+          if (res.ok) {
+            state = await res.json();
+            setSyncStatus(true, "本地双写服务已连接");
+          } else {
+            setSyncStatus(false, "只读静态预览模式");
+          }
+        } catch {
+          setSyncStatus(false, "离线模式（未启动 tracker-server）");
+        }
+        renderAll();
+      }
+
+      function persistState() {
+        state.updatedAt = new Date().toISOString();
+        const embeddedEl = document.getElementById("embedded-state");
+        embeddedEl.textContent = "\n" + JSON.stringify(state, null, 2) + "\n";
+
+        if (!isLiveServer) return;
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(async () => {
+          try {
+            const res = await fetch("/api/state", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(state)
+            });
+            if (res.ok) {
+              setSyncStatus(true, "已实时同步至 JSON 与 HTML");
+            }
+          } catch {
+            setSyncStatus(false, "同步连接中断（修改保留在页面）");
+          }
+        }, 180);
+      }
+
+      function populateApplicantFilter() {
+        const sel = document.getElementById("filter-applicant");
+        const prev = sel.value || "ALL";
+        const names = Array.from(new Set(state.items.map(i => i.applicant)));
+        sel.innerHTML = '<option value="ALL">全部申请人</option>' +
+          names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+        if (names.includes(prev) || prev === "ALL") sel.value = prev;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderMetrics() {
+        document.getElementById("project-title").textContent = state.projectTitle;
+        document.getElementById("channel-highlight").textContent = state.channelHighlight;
+        document.getElementById("wm-spec-badge").textContent = `专款单水印文案：${state.watermarkText}`;
+
+        const total = state.items.length;
+        const ready = state.items.filter(i => i.status === "ready").length;
+        const noWm = state.items.filter(i => i.watermarkPolicy === "none").length;
+        const singleWm = state.items.filter(i => i.watermarkPolicy === "single").length;
+        const attention = state.items.filter(i => i.status !== "ready").length;
+        const pct = total ? Math.round((ready / total) * 100) : 0;
+
+        document.getElementById("metric-progress-text").textContent = `${ready} / ${total} (${pct}%)`;
+        document.getElementById("metric-progress-bar").style.width = `${pct}%`;
+        document.getElementById("metric-nowm").textContent = String(noWm);
+        document.getElementById("metric-singlewm").textContent = String(singleWm);
+        document.getElementById("metric-attention").textContent = String(attention);
+      }
+
+      function renderBoard() {
+        populateApplicantFilter();
+        const fApp = document.getElementById("filter-applicant").value;
+        const fCat = document.getElementById("filter-category").value;
+        const fSt = document.getElementById("filter-status").value;
+
+        const container = document.getElementById("categories-container");
+        container.innerHTML = "";
+
+        for (const cat of CATEGORIES) {
+          if (fCat !== "ALL" && fCat !== cat) continue;
+          const matched = state.items.filter(it =>
+            it.category === cat &&
+            (fApp === "ALL" || it.applicant === fApp) &&
+            (fSt === "ALL" || it.status === fSt)
+          );
+          if (matched.length === 0) continue;
+
+          const sec = document.createElement("section");
+          sec.className = "category-section";
+          const readyCount = matched.filter(i => i.status === "ready").length;
+          sec.innerHTML = `
+            <div class="category-header">
+              <h2>${escapeHtml(cat)}</h2>
+              <span class="tag">${readyCount} / ${matched.length} 已就绪</span>
+            </div>
+          `;
+
+          for (const item of matched) {
+            const row = document.createElement("div");
+            row.className = "item-row";
+            const wmBadge = item.watermarkPolicy === "none"
+              ? '<span class="tag no-wm">严禁加水印</span>'
+              : '<span class="tag single-wm">专款避章单水印</span>';
+
+            row.innerHTML = `
+              <div class="code-badge">${escapeHtml(item.code)}</div>
+              <div>
+                <div class="item-title">
+                  <span>${escapeHtml(item.title)}</span>
+                  <span class="tag">${escapeHtml(item.applicant)}</span>
+                  ${wmBadge}
+                </div>
+                <div class="item-file">${escapeHtml(item.fileName)}</div>
+                <input type="text" class="item-note-input" data-note-id="${escapeHtml(item.id)}" value="${escapeHtml(item.notes)}" placeholder="填写目视核验结论、红章净距或待补事项…" />
+              </div>
+              <div>
+                <select class="status-select" data-status-id="${escapeHtml(item.id)}" data-status="${escapeHtml(item.status)}">
+                  ${Object.entries(STATUS_LABELS).map(([val, text]) =>
+                    `<option value="${val}" ${item.status === val ? "selected" : ""}>${text}</option>`
+                  ).join("")}
+                </select>
+              </div>
+            `;
+            sec.appendChild(row);
+          }
+          container.appendChild(sec);
+        }
+
+        container.querySelectorAll("[data-status-id]").forEach(sel => {
+          sel.addEventListener("change", e => {
+            const id = e.target.getAttribute("data-status-id");
+            const target = state.items.find(x => x.id === id);
+            if (target) {
+              target.status = e.target.value;
+              e.target.setAttribute("data-status", target.status);
+              renderMetrics();
+              renderBoard();
+              persistState();
+            }
+          });
+        });
+
+        container.querySelectorAll("[data-note-id]").forEach(inp => {
+          inp.addEventListener("input", e => {
+            const id = e.target.getAttribute("data-note-id");
+            const target = state.items.find(x => x.id === id);
+            if (target) {
+              target.notes = e.target.value;
+              persistState();
+            }
+          });
+        });
+      }
+
+      function renderLetterForm() {
+        const d = state.letters[currentLetterRole];
+        const fieldsBox = document.getElementById("letter-fields");
+        fieldsBox.innerHTML = LETTER_SCHEMA.map(([key, label]) => `
+          <label>
+            <span>${escapeHtml(label)}</span>
+            <input type="text" data-letter-key="${key}" value="${escapeHtml(d[key] || "")}" />
+          </label>
+        `).join("");
+
+        fieldsBox.querySelectorAll("[data-letter-key]").forEach(inp => {
+          inp.addEventListener("input", e => {
+            const k = e.target.getAttribute("data-letter-key");
+            state.letters[currentLetterRole][k] = e.target.value;
+            renderLetterPreview();
+            persistState();
+          });
+        });
+      }
+
+      function renderLetterPreview() {
+        const d = state.letters[currentLetterRole];
+        const box = document.getElementById("letter-render");
+        if (currentLetterLang === "en") {
+          box.innerHTML = `
+            <h3>EMPLOYMENT &amp; LEAVE CERTIFICATE</h3>
+            <p><strong>Date:</strong> ${escapeHtml(d.issueDate)}<br/>
+            <strong>To:</strong> Visa Section, Consulate General / Embassy of ${escapeHtml(d.destinationEn)}</p>
+            <p>Dear Visa Officer,</p>
+            <p>This is to certify that <strong>${escapeHtml(d.nameEn)}</strong> (Gender: ${escapeHtml(d.genderEn)}, Date of Birth: <strong>${escapeHtml(d.birthDate)}</strong>, Passport No.: <strong>${escapeHtml(d.passportNo)}</strong>) has been employed full-time with <strong>${escapeHtml(d.companyEn)}</strong> since <strong>${escapeHtml(d.joinDate)}</strong>, currently serving as <strong>${escapeHtml(d.positionEn)}</strong> with a gross monthly income of <strong>${escapeHtml(d.monthlyIncome)}</strong>.</p>
+            <p>We have approved ${escapeHtml(d.possessiveEn)} annual leave from <strong>${escapeHtml(d.tripStart)}</strong> to <strong>${escapeHtml(d.tripEnd)}</strong> for a holiday trip to <strong>${escapeHtml(d.destinationEn)}</strong>. All expenses incurred during the trip—including airfare, accommodation, medical insurance, and daily costs—will be fully borne by ${escapeHtml(d.objectEn)}self.</p>
+            <p>We hereby guarantee that ${escapeHtml(d.pronounEn)} will abide by all local laws and regulations during ${escapeHtml(d.possessiveEn)} stay and will return to China on schedule to resume ${escapeHtml(d.possessiveEn)} position at our company.</p>
+            <p>Should you require any further verification, please feel free to contact us.</p>
+            <div class="letter-signoff">
+              <div>
+                <strong>Company:</strong> ${escapeHtml(d.companyEn)}<br/>
+                <strong>Address:</strong> ${escapeHtml(d.companyAddrEn)}<br/>
+                <strong>Tel:</strong> ${escapeHtml(d.hrPhone)}
+              </div>
+              <div>
+                <strong>Authorized Signatory:</strong> ${escapeHtml(d.hrNameEn)}<br/>
+                <strong>Signature &amp; Official Company Seal:</strong><br/><br/>
+                _______________________________
+              </div>
+            </div>
+          `;
+        } else {
+          box.innerHTML = `
+            <h3>在职及准假证明</h3>
+            <p><strong>开具日期：</strong>${escapeHtml(d.issueDate)}<br/>
+            <strong>致：</strong>${escapeHtml(d.destinationCn)}驻华大使馆 / 总领事馆签证处</p>
+            <p>尊敬的签证官：</p>
+            <p>兹证明 <strong>${escapeHtml(d.nameCn)}</strong>（英文拼写：<strong>${escapeHtml(d.nameEn)}</strong>，性别：${escapeHtml(d.genderCn)}，出生日期：<strong>${escapeHtml(d.birthDate)}</strong>，护照号码：<strong>${escapeHtml(d.passportNo)}</strong>）自 <strong>${escapeHtml(d.joinDate)}</strong> 起在我司全职工作，现任职务为 <strong>${escapeHtml(d.positionCn)}</strong>，税前月均收入为 <strong>${escapeHtml(d.monthlyIncome)}</strong>。</p>
+            <p>我司已批准其于 <strong>${escapeHtml(d.tripStart)}</strong> 至 <strong>${escapeHtml(d.tripEnd)}</strong> 期间休年假前往<strong>${escapeHtml(d.destinationCn)}</strong>旅游，行程期间的往返机票、住宿、医疗保险及日常费用均由其本人自行承担。</p>
+            <p>我司担保其在境外停留期间遵守当地法律法规，并按期回国继续履行我司岗位职责，我司为其保留原职位。</p>
+            <p>特此证明。</p>
+            <div class="letter-signoff">
+              <div>
+                <strong>单位全称：</strong>${escapeHtml(d.companyCn)}<br/>
+                <strong>办公地址：</strong>${escapeHtml(d.companyAddrCn)}<br/>
+                <strong>核实电话：</strong>${escapeHtml(d.hrPhone)}
+              </div>
+              <div>
+                <strong>负责人姓名及职务：</strong>${escapeHtml(d.hrNameCn)}<br/>
+                <strong>负责人亲笔签字及单位公章：</strong><br/><br/>
+                _______________________________
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      function renderAll() {
+        renderMetrics();
+        renderBoard();
+        renderLetterForm();
+        renderLetterPreview();
+      }
+
+      document.querySelectorAll(".tabs .tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentTab = btn.getAttribute("data-tab");
+          document.querySelectorAll(".tabs .tab-btn").forEach(b =>
+            b.setAttribute("aria-selected", b === btn ? "true" : "false")
+          );
+          document.getElementById("panel-board").classList.toggle("hidden", currentTab !== "board");
+          document.getElementById("panel-letter").classList.toggle("hidden", currentTab !== "letter");
+        });
+      });
+
+      ["filter-applicant", "filter-category", "filter-status"].forEach(id => {
+        document.getElementById(id).addEventListener("change", renderBoard);
+      });
+
+      document.getElementById("btn-add-item").addEventListener("click", () => {
+        const nextNum = String(state.items.length + 1).padStart(2, "0");
+        state.items.push({
+          id: `custom-${Date.now()}`,
+          code: nextNum,
+          applicant: "张明",
+          category: document.getElementById("filter-category").value === "ALL"
+            ? "资产流水"
+            : document.getElementById("filter-category").value,
+          title: "新增补充材料项（点击备注编辑说明）",
+          fileName: `${nextNum}_补充材料.pdf`,
+          watermarkPolicy: "single",
+          status: "pending",
+          notes: "待核验：请按水印策略矩阵确认是否需要避章单水印。"
+        });
+        renderMetrics();
+        renderBoard();
+        persistState();
+      });
+
+      document.getElementById("letter-role").addEventListener("change", e => {
+        currentLetterRole = e.target.value;
+        renderLetterForm();
+        renderLetterPreview();
+      });
+
+      document.getElementById("btn-lang-en").addEventListener("click", () => {
+        currentLetterLang = "en";
+        document.getElementById("btn-lang-en").setAttribute("aria-selected", "true");
+        document.getElementById("btn-lang-cn").setAttribute("aria-selected", "false");
+        renderLetterPreview();
+      });
+
+      document.getElementById("btn-lang-cn").addEventListener("click", () => {
+        currentLetterLang = "cn";
+        document.getElementById("btn-lang-en").setAttribute("aria-selected", "false");
+        document.getElementById("btn-lang-cn").setAttribute("aria-selected", "true");
+        renderLetterPreview();
+      });
+
+      document.getElementById("btn-print-letter").addEventListener("click", () => window.print());
+
+      document.getElementById("btn-theme").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+      });
+
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "dossier-state.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      document.getElementById("btn-export-html").addEventListener("click", () => {
+        persistState();
+        const htmlText = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([htmlText], { type: "text/html;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "dossier-board.html";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      probeLiveServer();
+    })();
+  </script>
+</body>
+</html>

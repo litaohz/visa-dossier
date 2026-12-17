@@ -1,0 +1,14 @@
+.env
+.env.*
+*.pem
+*.key
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+package-lock.json
+_tmp_render/
+*.tmp.pdf
+*.tmp.json
+.DS_Store
+Thumbs.db
